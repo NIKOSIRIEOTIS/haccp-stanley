@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>HACCP E-19-04 | The Stanley Hotel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',sans-serif;background:#f0f2f5;min-height:100vh;}
+
+/* ── NAV ── */
+.nav{background:linear-gradient(135deg,#1F3864,#2E5D9F);color:white;padding:0;position:sticky;top:0;z-index:100;box-shadow:0 2px 10px rgba(0,0,0,0.3);}
+.nav-header{padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.nav-title{font-size:16px;font-weight:700;}
+.nav-sub{font-size:11px;opacity:.8;margin-top:2px;}
+.nav-tabs{display:flex;border-top:1px solid rgba(255,255,255,0.2);}
+.nav-tab{flex:1;padding:12px 6px;text-align:center;font-size:12px;font-weight:600;cursor:pointer;border:none;background:transparent;color:rgba(255,255,255,0.7);transition:all .2s;border-bottom:3px solid transparent;}
+.nav-tab.active{color:white;border-bottom-color:#00e676;background:rgba(255,255,255,0.1);}
+.nav-tab:hover{color:white;background:rgba(255,255,255,0.08);}
+
+/* ── PANELS ── */
+.panel{display:none;padding:12px;}
+.panel.active{display:block;}
+
+/* ── FORM HEADER ── */
+.form-header{background:white;border-radius:10px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.form-title{font-size:15px;font-weight:700;color:#1F3864;margin-bottom:12px;}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.meta-field label{font-size:11px;font-weight:700;color:#555;display:block;margin-bottom:4px;}
+.meta-field input{width:100%;padding:9px 10px;border:1px solid #ddd;border-radius:6px;font-size:14px;}
+.meta-field input[readonly]{background:#f5f5f5;color:#888;}
+
+/* ── TABLE ── */
+.table-wrap{background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);margin-bottom:12px;overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead tr:first-child th{background:#1F3864;color:white;padding:8px 6px;text-align:center;font-size:11px;font-weight:700;border:1px solid #2a4a8a;}
+thead tr:last-child th{background:#2E5D9F;color:#dce8f8;padding:6px 4px;text-align:center;font-size:10px;font-weight:600;border:1px solid #3a5a8a;line-height:1.2;}
+tbody tr:nth-child(even){background:#f8f9ff;}
+td{padding:5px 4px;border:1px solid #e0e7f0;vertical-align:middle;}
+td.pname{font-weight:600;font-size:11px;padding-left:8px;color:#1a1a2e;min-width:160px;}
+td.tcell{text-align:center;font-weight:700;color:#1F3864;background:#dce6f1;font-size:11px;min-width:55px;}
+td.btncell{text-align:center;min-width:62px;}
+.tbtn{width:58px;padding:5px 2px;border:1px solid #b0c4de;border-radius:4px;font-size:12px;font-weight:700;text-align:center;background:#fffde7;cursor:pointer;color:#333;display:inline-flex;align-items:center;justify-content:center;min-height:28px;}
+.tbtn.filled{background:#e8f5e9;border-color:#2e7d32;color:#1b5e20;}
+.tbtn.oor{background:#ffe0e0;border-color:#e53935;color:#c00;}
+td.rcell{text-align:center;min-width:60px;font-weight:700;font-size:11px;}
+.rcheck{width:18px;height:18px;cursor:pointer;accent-color:#e53935;}
+.rejtime{color:#7B0000;font-size:11px;font-weight:700;}
+
+/* ── ACTIONS ── */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.actions button{padding:12px 8px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-save{background:#1F3864;color:white;}
+.btn-excel{background:#1e7e34;color:white;}
+.btn-email{background:#0069d9;color:white;}
+.btn-clear{background:#c82333;color:white;}
+
+/* ── ALERT ── */
+.alert{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:10px;display:none;text-align:center;}
+.alert.show{display:block;}
+.alert-ok{background:#d4edda;color:#155724;border:1px solid #b8dac4;}
+
+/* ── CALCULATOR ── */
+.calc-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:999;align-items:flex-end;justify-content:center;}
+.calc-overlay.show{display:flex;}
+.calc-box{background:white;width:100%;max-width:420px;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));}
+.calc-product{font-size:12px;font-weight:700;color:#555;text-align:center;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.calc-display{background:#1a1a2e;color:#00e676;font-size:36px;font-weight:700;text-align:right;padding:14px 16px;border-radius:10px;margin-bottom:10px;font-family:'Courier New',monospace;min-height:64px;}
+.calc-limit{text-align:center;font-size:13px;font-weight:700;padding:6px;border-radius:6px;margin-bottom:10px;}
+.calc-limit.hot{background:#fff3e0;color:#e65100;}
+.calc-limit.cold{background:#e3f2fd;color:#0d47a1;}
+.calc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.cbtn{padding:18px;border:none;border-radius:10px;font-size:22px;font-weight:700;cursor:pointer;transition:transform .1s;}
+.cbtn:active{transform:scale(.92);}
+.cbtn.num{background:#f0f0f0;color:#222;}
+.cbtn.del{background:#fff3e0;color:#e65100;}
+.cbtn.ok{background:#2e7d32;color:white;grid-column:span 2;font-size:17px;}
+.cbtn.ok.warn{background:#c62828;}
+.cbtn.cancel{background:#eee;color:#666;font-size:14px;}
+
+@media(min-width:600px){
+  .nav-tab{font-size:13px;padding:14px 8px;}
+  .calc-overlay{align-items:center;}
+  .calc-box{border-radius:16px;max-width:340px;padding:20px;}
+  .meta-grid{grid-template-columns:1fr 1fr 1fr;}
+  .actions{grid-template-columns:repeat(4,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-header">
+    <div>
+      <div class="nav-title">🌡️ HACCP E-19-04</div>
+      <div class="nav-sub">The Stanley Hotel — Παρακολούθηση Θερμοκρασίας CORNER</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPanel(0)">🌅🌡️<br>Πρωί Ζεστά</button>
+    <button class="nav-tab" onclick="showPanel(1)">🌅❄️<br>Πρωί Κρύα</button>
+    <button class="nav-tab" onclick="showPanel(2)">🌙🌡️<br>Βράδυ Ζεστά</button>
+    <button class="nav-tab" onclick="showPanel(3)">🌙❄️<br>Βράδυ Κρύα</button>
+  </div>
+</div>
+
+<div id="panel0" class="panel active"></div>
+<div id="panel1" class="panel"></div>
+<div id="panel2" class="panel"></div>
+<div id="panel3" class="panel"></div>
+
+<!-- CALCULATOR -->
+<div class="calc-overlay" id="calcOverlay">
+  <div class="calc-box">
+    <div class="calc-product" id="calcProduct">—</div>
+    <div class="calc-display" id="calcDisplay">—<span style="font-size:14px;opacity:.5;margin-left:4px">°C</span></div>
+    <div class="calc-limit" id="calcLimit"></div>
+    <div class="calc-grid">
+      <button class="cbtn num" onclick="ci('7')">7</button>
+      <button class="cbtn num" onclick="ci('8')">8</button>
+      <button class="cbtn num" onclick="ci('9')">9</button>
+      <button class="cbtn num" onclick="ci('4')">4</button>
+      <button class="cbtn num" onclick="ci('5')">5</button>
+      <button class="cbtn num" onclick="ci('6')">6</button>
+      <button class="cbtn num" onclick="ci('1')">1</button>
+      <button class="cbtn num" onclick="ci('2')">2</button>
+      <button class="cbtn num" onclick="ci('3')">3</button>
+      <button class="cbtn num" onclick="ci('.')">.</button>
+      <button class="cbtn num" onclick="ci('0')">0</button>
+      <button class="cbtn del" onclick="cd()">⌫</button>
+      <button class="cbtn ok" id="calcOkBtn" onclick="cok()">✓ ΟΚ</button>
+      <button class="cbtn cancel" onclick="ccancel()">Ακύρωση</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const FORMS = [
+  {
+    id: 0, key:'haccp_pw_z', sheet:'ΠΡΩΙ ΖΕΣΤΑ', fname:'HACCP_E19-04_ΠΡΩΙ_ΖΕΣΤΑ',
+    title:'🌡️ Θερμοκρασίες Ζεστής Παράθεσης — CORNER',
+    sub:'Βάρδια: ΠΡΩΙ | Ελάχ. θερμοκρασία ≥ 60°C',
+    isCold:false,
+    products:[
+      ["CHICKEN PIE ΠΡΟΪΟΝ","06:00","08:00","08:05","10:05","10:10","12:10"],
+      ["SPINACH PIE VILLAGE","06:00","08:00","08:05","10:05","10:10","12:10"],
+      ["CHEESE PIE VILLAGE","06:00","08:00","08:05","10:05","10:10","12:10"],
+      ["CHEESE PIE KALAVRITON","06:00","08:00","08:05","10:05","10:10","12:10"],
+      ["BUGATSA","06:00","08:00","08:05","10:05","10:10","12:10"],
+      ["HAM PIE CHEESE WITH SAUSE","06:00","08:00","08:05","10:05","10:10","12:10"],
+      ["PITTA PLASTOS","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["HOME MADE BAGINA PIE","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["HOME MADE CHEESE PIE","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["PIROSKI SAUSAGE XXL","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["PIROSKI POTATO","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["PIROSKI BOLOGNAISE PARMESAN","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["CROISSANT SAUSAGE ΠΡΟΪΟΝ","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["HOME MADE KOUROU CHEESE","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["CROISSANT BUTTER ΠΡΟΪΟΝ","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["OLIVE BREAD","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["HOME MADE KOUROU HAM","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["PEINIRLI CHOCOLATE","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["CHEESE BREAD","08:00","10:00","10:05","12:05","12:10","14:10"],
+      ["PIZZA SPECIAL","09:00","11:00","11:05","13:05","13:10","15:10"],
+      ["PIZZA PORK GYROS","09:00","11:00","11:05","13:05","13:10","15:10"],
+      ["PIZZA PEPPERONI","09:00","11:00","11:05","13:05","13:10","15:10"],
+      ["PIZZA MARGHERITA","09:00","11:00","11:05","13:05","13:10","15:10"],
+      ["PIZZA GREEK","09:00","11:00","11:05","13:05","13:10","15:10"],
+      ["PIZZA CHEDDAR MELT","09:00","11:00","11:05","13:05","13:10","15:10"],
+      ["PEINIRLI WITH PORK ΠΡΟΪΟΝ","10:00","12:00","12:05","14:05","14:10","16:10"],
+      ["PEINIRLI VILLAGGE","10:00","12:00","12:05","14:05","14:10","16:10"],
+    ]
+  },
+  {
+    id:1, key:'haccp_pw_k', sheet:'ΠΡΩΙ ΚΡΥΑ', fname:'HACCP_E19-04_ΠΡΩΙ_ΚΡΥΑ',
+    title:'❄️ Θερμοκρασίες Κρύας Παράθεσης — CORNER',
+    sub:'Βάρδια: ΠΡΩΙ | Μέγ. θερμοκρασία ≤ 5°C',
+    isCold:true,
+    products:[
+      ["APPLE TARTE WITH CRAMBLED","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["CEREAL BAR ALMONDS-CRANB.","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["COOKIES CHOCO WITH PEANUTS","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["COOKIES VAN. WITH CRAN & PIST","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["PROTEIN BAR ΠΡΟΪΟΝ","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["MUFFIN CHOCO CHERRY","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["MUFFIN SALTED CARAMEL 200gr","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["MILK PIE 250gr ΠΡΟΪΟΝ","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["CROISSANT BUTTER ΠΡΟΪΟΝ","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["CROISSANT BUENO ΠΡΟΪΟΝ","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["DATE BAR ΠΡΟΪΟΝ","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["CROISSANT PISTACHIO 100gr","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["CROISSANT CHEESECAKE 100gr","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["RAISIN BREAD ΠΡΟΪΟΝ 200gr","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["PEAR TART ΠΡΟΪΟΝ 120gr","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["YOGURT PEANUT ΠΡΟΪΟΝ","07:00","09:00","09:05","11:05","11:10","13:10"],
+      ["LOUKOUMAS CHOCOLATE ΠΡΟΪΟΝ","07:00","09:00","09:05","11:05","11:10","13:10"],
+    ]
+  },
+  {
+    id:2, key:'haccp_vr_z', sheet:'ΒΡΑΔΥ ΖΕΣΤΑ', fname:'HACCP_E19-04_ΒΡΑΔΥ_ΖΕΣΤΑ',
+    title:'🌡️ Θερμοκρασίες Ζεστής Παράθεσης — CORNER',
+    sub:'Βάρδια: ΒΡΑΔΥ | Ελάχ. θερμοκρασία ≥ 60°C',
+    isCold:false,
+    products:[
+      ["CHICKEN PIE ΠΡΟΪΟΝ","12:55","14:55","15:00","17:00","17:05","22:00"],
+      ["SPINACH PIE VILLAGE","12:55","14:55","15:00","17:00","17:05","22:00"],
+      ["CHEESE PIE VILLAGE","12:55","14:55","15:00","17:00","17:05","22:00"],
+      ["CHEESE PIE KALAVRITON","12:55","14:55","15:00","17:00","17:05","22:00"],
+      ["BUGATSA","12:55","14:55","15:00","17:00","17:05","22:00"],
+      ["HAM PIE CHEESE WITH SAUSE","12:55","14:55","15:00","17:00","17:05","22:00"],
+      ["PITTA PLASTOS","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["HOME MADE BAGINA PIE","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["HOME MADE CHEESE PIE","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["PIROSKI SAUSAGE XXL","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["PIROSKI POTATO","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["PIROSKI BOLOGNAISE PARMESAN","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["CROISSANT SAUSAGE ΠΡΟΪΟΝ","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["HOME MADE KOUROU CHEESE","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["CROISSANT BUTTER ΠΡΟΪΟΝ","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["OLIVE BREAD","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["HOME MADE KOUROU HAM","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["PEINIRLI CHOCOLATE","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["CHEESE BREAD","13:55","15:55","16:00","18:00","18:05","22:00"],
+      ["PIZZA SPECIAL","14:55","16:55","17:00","19:00","19:05","22:00"],
+      ["PIZZA PORK GYROS","14:55","16:55","17:00","19:00","19:05","22:00"],
+      ["PIZZA PEPPERONI","14:55","16:55","17:00","19:00","19:05","22:00"],
+      ["PIZZA MARGHERITA","14:55","16:55","17:00","19:00","19:05","22:00"],
+      ["PIZZA GREEK","14:55","16:55","17:00","19:00","19:05","22:00"],
+      ["PIZZA CHEDDAR MELT","14:55","16:55","17:00","19:00","19:05","22:00"],
+      ["PEINIRLI WITH PORK ΠΡΟΪΟΝ","18:55","20:55","21:00","23:00","",""],
+      ["PEINIRLI VILLAGGE","18:55","20:55","21:00","23:00","",""],
+    ]
+  },
+  {
+    id:3, key:'haccp_vr_k', sheet:'ΒΡΑΔΥ ΚΡΥΑ', fname:'HACCP_E19-04_ΒΡΑΔΥ_ΚΡΥΑ',
+    title:'❄️ Θερμοκρασίες Κρύας Παράθεσης — CORNER',
+    sub:'Βάρδια: ΒΡΑΔΥ | Μέγ. θερμοκρασία ≤ 5°C',
+    isCold:true,
+    products:[
+      ["APPLE TARTE WITH CRAMBLED","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["CEREAL BAR ALMONDS-CRANB.","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["COOKIES CHOCO WITH PEANUTS","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["COOKIES VAN. WITH CRAN & PIST","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["PROTEIN BAR ΠΡΟΪΟΝ","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["MUFFIN CHOCO CHERRY","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["MUFFIN SALTED CARAMEL 200gr","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["MILK PIE 250gr ΠΡΟΪΟΝ","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["CROISSANT BUTTER ΠΡΟΪΟΝ","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["CROISSANT BUENO ΠΡΟΪΟΝ","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["DATE BAR ΠΡΟΪΟΝ","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["CROISSANT PISTACHIO 100gr","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["CROISSANT CHEESECAKE 100gr","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["RAISIN BREAD ΠΡΟΪΟΝ 200gr","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["PEAR TART ΠΡΟΪΟΝ 120gr","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["YOGURT PEANUT ΠΡΟΪΟΝ","15:55","17:55","18:00","20:00","20:05","22:05"],
+      ["LOUKOUMAS CHOCOLATE ΠΡΟΪΟΝ","15:55","17:55","18:00","20:00","20:05","22:05"],
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const temps = [{},{},{},{}];
+let activePanel = 0;
+let calcTarget = null;
+
+// ═══════════════════════════════════════════════════════════
+// BUILD PANELS
+// ═══════════════════════════════════════════════════════════
+function buildAll() {
+  FORMS.forEach(f => buildPanel(f));
+}
+
+function buildPanel(f) {
+  const el = document.getElementById('panel'+f.id);
+  el.innerHTML = `
+    <div class="form-header">
+      <div class="form-title">${f.title}</div>
+      <div style="font-size:11px;color:#666;margin-bottom:12px;">${f.sub}</div>
+      <div class="meta-grid">
+        <div class="meta-field"><label>📅 ΗΜΕΡΟΜΗΝΙΑ</label><input type="date" id="date${f.id}"></div>
+        <div class="meta-field"><label>👤 ΥΠΕΎΘΥΝΟΣ</label><input type="text" id="name${f.id}" placeholder="π.χ. Νίκος Α."></div>
+        <div class="meta-field"><label>📧 EMAIL</label><input type="email" id="email${f.id}" value="prm@thestanley.gr" readonly></div>
+      </div>
+    </div>
+    <div id="alert${f.id}" class="alert"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th rowspan="2">ΤΡΟΦΙΜΟ</th>
+            <th colspan="3">ΜΕΤΡΗΣΗ 1</th>
+            <th colspan="3">ΜΕΤΡΗΣΗ 2</th>
+            <th colspan="3">ΜΕΤΡΗΣΗ 3</th>
+          </tr>
+          <tr>
+            <th>ΩΡΑ</th><th>°C</th><th>ΑΠΟΡΡ.</th>
+            <th>ΩΡΑ</th><th>°C</th><th>ΑΠΟΡΡ.</th>
+            <th>ΩΡΑ</th><th>°C</th><th>ΑΠΟΡΡ.</th>
+          </tr>
+        </thead>
+        <tbody id="tbody${f.id}"></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button class="btn-save" onclick="saveData(${f.id})">💾 Αποθήκευση</button>
+      <button class="btn-excel" onclick="exportExcel(${f.id})">📊 Excel</button>
+      <button class="btn-email" onclick="sendEmail(${f.id})">📧 Email</button>
+      <button class="btn-clear" onclick="clearData(${f.id})">🗑️ Καθαρισμός</button>
+    </div>
+  `;
+  document.getElementById('date'+f.id).value = new Date().toISOString().split('T')[0];
+  buildTable(f);
+  loadData(f.id);
+}
+
+function buildTable(f) {
+  const tbody = document.getElementById('tbody'+f.id);
+  tbody.innerHTML = '';
+  f.products.forEach(([name,t1,d1,t2,d2,t3,d3], i) => {
+    const hasM3 = t3 && t3!=='';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="pname">${name}</td>
+      <td class="tcell">${t1}</td>
+      <td class="btncell"><button class="tbtn" id="tb${f.id}_${i}_1" onclick="openCalc(${f.id},${i},1,'${name}')">—</button></td>
+      <td class="rcell" id="rc${f.id}_${i}_1"><input type="checkbox" class="rcheck" onchange="toggleRej(this,${f.id},${i},1,'${d1}')"></td>
+      <td class="tcell">${t2}</td>
+      <td class="btncell"><button class="tbtn" id="tb${f.id}_${i}_2" onclick="openCalc(${f.id},${i},2,'${name}')">—</button></td>
+      <td class="rcell" id="rc${f.id}_${i}_2"><input type="checkbox" class="rcheck" onchange="toggleRej(this,${f.id},${i},2,'${d2}')"></td>
+      <td class="tcell">${hasM3?t3:'-'}</td>
+      <td class="btncell">${hasM3?`<button class="tbtn" id="tb${f.id}_${i}_3" onclick="openCalc(${f.id},${i},3,'${name}')">—</button>`:'<span style="color:#ccc">-</span>'}</td>
+      <td class="rcell" id="rc${f.id}_${i}_3">${hasM3?`<input type="checkbox" class="rcheck" onchange="toggleRej(this,${f.id},${i},3,'${d3}')">`:'<span style="color:#ccc">-</span>'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// REJECTION TOGGLE
+// ═══════════════════════════════════════════════════════════
+function toggleRej(cb, fid, i, m, rejTime) {
+  const cell = document.getElementById(`rc${fid}_${i}_${m}`);
+  if (cb.checked) {
+    cell.innerHTML = `<span class="rejtime">${rejTime}</span>`;
+  } else {
+    cell.innerHTML = `<input type="checkbox" class="rcheck" onchange="toggleRej(this,${fid},${i},${m},'${rejTime}')">`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// CALCULATOR
+// ═══════════════════════════════════════════════════════════
+function openCalc(fid, i, m, name) {
+  calcTarget = {fid, i, m};
+  const cur = (temps[fid][`${i}_${m}`]||'');
+  document.getElementById('calcProduct').textContent = name;
+  document.getElementById('calcDisplay').innerHTML = (cur||'—') + '<span style="font-size:14px;opacity:.5;margin-left:4px">°C</span>';
+  const isCold = FORMS[fid].isCold;
+  const lim = document.getElementById('calcLimit');
+  lim.textContent = isCold ? 'Όριο: ≤ 5°C — Κρύα Παράθεση' : 'Όριο: ≥ 60°C — Ζεστή Παράθεση';
+  lim.className = 'calc-limit '+(isCold?'cold':'hot');
+  updateOkBtn(cur);
+  document.getElementById('calcOverlay').classList.add('show');
+}
+
+function ci(v) {
+  const el = document.getElementById('calcDisplay');
+  let cur = el.textContent.replace('°C','').trim();
+  if (cur==='—') cur='';
+  if (v==='.' && cur.includes('.')) return;
+  if (cur.length>=5) return;
+  cur+=v;
+  el.innerHTML = cur + '<span style="font-size:14px;opacity:.5;margin-left:4px">°C</span>';
+  updateOkBtn(cur);
+}
+
+function cd() {
+  const el = document.getElementById('calcDisplay');
+  let cur = el.textContent.replace('°C','').trim();
+  if (cur==='—') cur='';
+  cur = cur.slice(0,-1);
+  el.innerHTML = (cur||'—') + '<span style="font-size:14px;opacity:.5;margin-left:4px">°C</span>';
+  updateOkBtn(cur);
+}
+
+function updateOkBtn(val) {
+  const btn = document.getElementById('calcOkBtn');
+  if (!val||val==='—') { btn.className='cbtn ok'; btn.textContent='✓ ΟΚ'; return; }
+  const n = parseFloat(val);
+  const isCold = FORMS[calcTarget.fid].isCold;
+  const oor = isCold ? n>5 : n<60;
+  btn.className = 'cbtn ok'+(oor?' warn':'');
+  btn.textContent = oor ? (isCold?'⚠️ ΕΚΤΟΣ (>5°C)':'⚠️ ΕΚΤΟΣ (<60°C)') : '✓ ΟΚ';
+}
+
+function cok() {
+  const val = document.getElementById('calcDisplay').textContent.replace('°C','').trim();
+  if (!val||val==='—') { ccancel(); return; }
+  const {fid,i,m} = calcTarget;
+  temps[fid][`${i}_${m}`] = val;
+  const btn = document.getElementById(`tb${fid}_${i}_${m}`);
+  const isCold = FORMS[fid].isCold;
+  const oor = isCold ? parseFloat(val)>5 : parseFloat(val)<60;
+  btn.textContent = val+'°C';
+  btn.className = 'tbtn '+(oor?'oor':'filled');
+  document.getElementById('calcOverlay').classList.remove('show');
+}
+
+function ccancel() { document.getElementById('calcOverlay').classList.remove('show'); }
+
+document.getElementById('calcOverlay').addEventListener('click', e => { if(e.target===e.currentTarget) ccancel(); });
+
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('calcOverlay').classList.contains('show')) return;
+  if (e.key>='0'&&e.key<='9') ci(e.key);
+  else if (e.key==='.') ci('.');
+  else if (e.key==='Backspace') cd();
+  else if (e.key==='Enter') cok();
+  else if (e.key==='Escape') ccancel();
+});
+
+// ═══════════════════════════════════════════════════════════
+// SAVE / LOAD
+// ═══════════════════════════════════════════════════════════
+function getFormData(fid) {
+  const f = FORMS[fid];
+  return {
+    date: document.getElementById('date'+fid).value,
+    name: document.getElementById('name'+fid).value,
+    temps: {...temps[fid]},
+    rows: f.products.map((_,i) => {
+      const rj = (m) => {
+        const cell = document.getElementById(`rc${fid}_${i}_${m}`);
+        if (!cell) return {c:false,t:''};
+        const span = cell.querySelector('span.rejtime');
+        return span ? {c:true,t:span.textContent} : {c:false,t:''};
+      };
+      return {r1:rj(1),r2:rj(2),r3:rj(3)};
+    })
+  };
+}
+
+function saveData(fid) {
+  localStorage.setItem(FORMS[fid].key, JSON.stringify(getFormData(fid)));
+  showAlert(fid, '✓ Αποθηκεύτηκε!');
+}
+
+function loadData(fid) {
+  const raw = localStorage.getItem(FORMS[fid].key);
+  if (!raw) return;
+  const d = JSON.parse(raw);
+  const dateEl = document.getElementById('date'+fid);
+  const nameEl = document.getElementById('name'+fid);
+  if (dateEl) dateEl.value = d.date||'';
+  if (nameEl) nameEl.value = d.name||'';
+  Object.entries(d.temps||{}).forEach(([k,v]) => {
+    temps[fid][k] = v;
+    const [i,m] = k.split('_');
+    const btn = document.getElementById(`tb${fid}_${i}_${m}`);
+    if (btn) {
+      const isCold = FORMS[fid].isCold;
+      const oor = isCold ? parseFloat(v)>5 : parseFloat(v)<60;
+      btn.textContent = v+'°C';
+      btn.className = 'tbtn '+(oor?'oor':'filled');
+    }
+  });
+  (d.rows||[]).forEach((r,i) => {
+    [[1,'r1'],[2,'r2'],[3,'r3']].forEach(([m,rk]) => {
+      if (r[rk]&&r[rk].c) {
+        const cell = document.getElementById(`rc${fid}_${i}_${m}`);
+        if (cell) cell.innerHTML = `<span class="rejtime">${r[rk].t}</span>`;
+      }
+    });
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPORT EXCEL
+// ═══════════════════════════════════════════════════════════
+function exportExcel(fid) {
+  saveData(fid);
+  const f = FORMS[fid];
+  const d = getFormData(fid);
+  const wb = XLSX.utils.book_new();
+  const wsData = [];
+  wsData.push([f.sheet + '  —  E-19-04  |  The Stanley Hotel']);
+  wsData.push([`Ημερομηνία: ${d.date}`,'','',`Υπεύθυνος: ${d.name}`,'','','','Email: prm@thestanley.gr']);
+  wsData.push([]);
+  wsData.push(['ΤΡΟΦΙΜΟ','ΩΡΑ ΠΑΡΑΘ.','ΘΕΡΜ. °C','ΑΠΟΡΡΙΦΘΗΚΕ','ΩΡΑ ΠΑΡΑΘ.','ΘΕΡΜ. °C','ΑΠΟΡΡΙΦΘΗΚΕ','ΩΡΑ ΠΑΡΑΘ.','ΘΕΡΜ. °C','ΑΠΟΡΡΙΦΘΗΚΕ']);
+  wsData.push(['','ΜΕΤΡΗΣΗ 1','','','ΜΕΤΡΗΣΗ 2','','','ΜΕΤΡΗΣΗ 3','','']);
+  f.products.forEach(([name,t1,d1,t2,d2,t3,d3], i) => {
+    const r = d.rows[i];
+    const tv = m => { const v=temps[fid][`${i}_${m}`]; return v?parseFloat(v):''; };
+    wsData.push([name, t1,tv(1),r.r1.c?r.r1.t:'', t2,tv(2),r.r2.c?r.r2.t:'', t3||'-',tv(3),r.r3.c?r.r3.t:'']);
+  });
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+  ws['!cols']=[{wch:28},{wch:10},{wch:10},{wch:12},{wch:10},{wch:10},{wch:12},{wch:10},{wch:10},{wch:12}];
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:9}},{s:{r:4,c:1},e:{r:4,c:3}},{s:{r:4,c:4},e:{r:4,c:6}},{s:{r:4,c:7},e:{r:4,c:9}}];
+  XLSX.utils.book_append_sheet(wb, ws, f.sheet);
+  XLSX.writeFile(wb, `${f.fname}_${d.date}.xlsx`);
+  showAlert(fid, '📊 Excel κατέβηκε!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// EMAIL
+// ═══════════════════════════════════════════════════════════
+function sendEmail(fid) {
+  saveData(fid);
+  const f = FORMS[fid];
+  const d = getFormData(fid);
+  const subject = `HACCP E-19-04 | ${f.sheet} | ${d.date}`;
+  let body = `${f.sheet}  —  E-19-04  |  The Stanley Hotel\nΗμερομηνία: ${d.date}   |   Υπεύθυνος: ${d.name}\n${'─'.repeat(80)}\n`;
+  body += `${'ΤΡΟΦΙΜΟ'.padEnd(30)}| ΩΡΑ1  | °C    | ΑΠΟΡΡ   | ΩΡΑ2  | °C    | ΑΠΟΡΡ   | ΩΡΑ3  | °C    | ΑΠΟΡΡ\n${'─'.repeat(80)}\n`;
+  f.products.forEach(([name,t1,d1,t2,d2,t3,d3],i) => {
+    const r = d.rows[i];
+    const v = m => ((temps[fid][`${i}_${m}`]||'-')+'').padEnd(5);
+    const rj = r => (r.c?r.t:'-').padEnd(7);
+    body += `${name.substring(0,29).padEnd(30)}| ${t1} | ${v(1)} | ${rj(r.r1)} | ${t2} | ${v(2)} | ${rj(r.r2)} | ${(t3||'-').padEnd(5)} | ${v(3)} | ${rj(r.r3)}\n`;
+  });
+  window.location.href = `mailto:prm@thestanley.gr?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  showAlert(fid, '📧 Email ανοίχτηκε!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// CLEAR
+// ═══════════════════════════════════════════════════════════
+function clearData(fid) {
+  if (!confirm('Διαγραφή όλων των δεδομένων αυτής της βάρδιας;')) return;
+  localStorage.removeItem(FORMS[fid].key);
+  Object.keys(temps[fid]).forEach(k => delete temps[fid][k]);
+  buildTable(FORMS[fid]);
+  document.getElementById('name'+fid).value='';
+  document.getElementById('date'+fid).value=new Date().toISOString().split('T')[0];
+  showAlert(fid, '✓ Καθαρίστηκε!');
+}
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel'+id).classList.add('active');
+  document.querySelectorAll('.nav-tab')[id].classList.add('active');
+  activePanel = id;
+}
+
+function showAlert(fid, msg) {
+  const el = document.getElementById('alert'+fid);
+  el.textContent = msg;
+  el.className = 'alert show alert-ok';
+  setTimeout(() => el.className='alert', 3000);
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && e.key==='s' && !document.getElementById('calcOverlay').classList.contains('show')) {
+    e.preventDefault(); saveData(activePanel);
+  }
+});
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+buildAll();
+</script>
+</body>
+</html>
